@@ -1,0 +1,12 @@
+demo-mcp-figma-angular/node_modules/
+demo-mcp-figma-angular/dist/
+demo-mcp-figma-angular/out-tsc/
+demo-mcp-figma-angular/bazel-out/
+demo-mcp-figma-angular/connect.lock
+demo-mcp-figma-angular/coverage/
+demo-mcp-figma-angular/libpeerconnection.log
+demo-mcp-figma-angular/testem.log
+demo-mcp-figma-angular/typings/
+demo-mcp-figma-angular/.angular/cache/
+demo-mcp-figma-angular/.sass-cache/
+demo-mcp-figma-angular/.history/

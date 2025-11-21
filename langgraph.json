@@ -1,0 +1,7 @@
+{
+	"dependencies": ["."],
+	"graphs": {
+		"figma_to_angular": "src.main_graph:create_agent"
+	},
+	"env": ".env"
+}
