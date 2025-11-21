@@ -132,15 +132,28 @@ class LangGraphAngularGenerator:
         logger.info(f"📥 Fetching ground truth from Figma for node: {node_id}")
         async with FigmaClient() as figma_client:
             figma_data = await figma_client.get_ground_truth(node_id)
-            design_context = await figma_client.get_design_context(node_id)
+
+            # Obtener design context con parámetros específicos para Angular
+            design_context = await figma_client.get_design_context(
+                node_id=node_id,
+                client_frameworks="angular",
+                client_languages="typescript,html,scss",
+                force_code=False,
+            )
             if design_context:
                 figma_data["design_context"] = design_context
+
+            # Obtener assets disponibles y crear guía de mapeo
+            available_assets = FigmaClient.get_available_assets(self.project_path)
+            asset_mapping_guide = FigmaClient.create_asset_mapping_guide(figma_data.get("metadata"), available_assets)
 
         ground_truth = {
             "metadata": figma_data.get("metadata"),
             "variables": figma_data.get("variables"),
             "screenshot": figma_data.get("screenshot", ""),
             "design_context": figma_data.get("design_context"),
+            "available_assets": available_assets,
+            "asset_mapping_guide": asset_mapping_guide,
         }
 
         # Cargar prompt base
@@ -300,6 +313,10 @@ class LangGraphAngularGenerator:
 
         if ground_truth.get("screenshot"):
             prompt_parts.append("\n📸 Screenshot reference is available for visual comparison.")
+
+        # Agregar guía de mapeo de assets (CRÍTICO para evitar nombres inventados)
+        if ground_truth.get("asset_mapping_guide"):
+            prompt_parts.extend(["\n---\n", ground_truth["asset_mapping_guide"], "\n---\n"])
 
         # Agregar contexto del proyecto Angular existente
         if self.project_retriever:

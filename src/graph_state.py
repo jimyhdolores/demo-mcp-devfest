@@ -32,6 +32,8 @@ class FigmaGroundTruth(TypedDict):
     variables: Any
     screenshot: str
     design_context: Optional[Any]
+    available_assets: Optional[Dict[str, Any]]  # Assets disponibles + metadata
+    asset_mapping_guide: Optional[str]  # Guía de mapeo para el LLM
 
 
 class GenerationState(TypedDict, total=False):

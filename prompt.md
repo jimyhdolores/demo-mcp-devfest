@@ -1,195 +1,197 @@
 ## Objetivo Principal
 
-Analizar meticulosamente el frame de Figma adjunto (landing page completo de veterinaria) y convertirlo a una aplicación Angular 20 con precisión **pixel-perfect**, aplicando las mejores prácticas de desarrollo Angular moderno.
+Convertir el frame de Figma (landing page de veterinaria) a una aplicación Angular 20 con **precisión pixel-perfect**. El código generado debe ser **visualmente idéntico** al diseño original de Figma.
 
-## Instrucciones de Análisis del Frame
+## 1. Extracción de Datos de Figma
 
-### 1. Análisis Exhaustivo del Frame de Figma
+El sistema ya proporciona automáticamente:
 
-Usar el MCP server **"figma-desktop"** para:
+- **Metadatos**: Estructura, jerarquía, posiciones y dimensiones (`get_metadata`)
+- **Variables de diseño**: Colores, tipografías, espaciados (`get_variable_defs`)
+- **Contexto completo**: Información detallada del diseño (`get_design_context`)
+- **Screenshot**: Referencia visual del diseño original
 
-- **Obtener contexto del diseño completo**: Usar `get_design_context` para extraer toda la información del frame
-- **Capturar screenshot**: Usar `get_screenshot` para referencia visual exacta
-- **Extraer metadatos**: Usar `get_metadata` para estructura del diseño
-- **Obtener variables de diseño**: Usar `get_variable_defs` para tokens de color, espaciado, tipografía
+## 2. Fidelidad Visual Crítica
 
-### 2. Análisis Pixel-Perfect Requerido
+### **🎯 REGLA ABSOLUTA: Replicar EXACTAMENTE el diseño de Figma**
 
-Analizar y documentar con precisión absoluta:
+Cada elemento debe coincidir con el diseño original en:
 
-#### **Layout y Estructura**
+#### **Formas y Recortes de Imágenes**
 
-- Dimensiones exactas de cada sección (header, hero, servicios, precios, equipo, footer)
-- Espaciado interno (padding) y externo (margin) de cada elemento
-- Sistema de grid y breakpoints responsivos
-- Posicionamiento absoluto/relativo de elementos superpuestos
+- **CRÍTICO**: Las imágenes tienen formas específicas (círculos, rectángulos redondeados, formas orgánicas)
+- Extraer el **border-radius EXACTO** de cada imagen del metadata de Figma
+- Cada imagen puede tener valores diferentes de border-radius en cada esquina:
+  - Ejemplo: `border-radius: 50% 20% 30% 40%` (esquinas irregulares)
+  - Ejemplo: `border-radius: 50%` (círculo perfecto)
+  - Ejemplo: `border-radius: 32px` (esquinas redondeadas uniformes)
+- **NO asumir** que todas las imágenes usan el mismo border-radius
+- **NO aplicar** border-radius genérico sin verificar en Figma
+- Si Figma muestra máscaras o clip-paths, replicarlos con CSS `clip-path`
+
+#### **Dimensiones y Proporciones**
+
+- Ancho y alto exactos de cada elemento según metadata de Figma
+- Respetar aspect-ratio de imágenes (usar CSS `aspect-ratio` o padding-bottom trick)
+- Mantener proporciones del grid layout
+
+#### **Espaciado**
+
+- Padding y margin exactos entre elementos
+- Gap en grid/flexbox según diseño
+- Espaciado vertical entre secciones
 
 #### **Tipografía**
 
-- Familias de fuentes exactas utilizadas
-- Tamaños de fuente en px/rem para cada elemento de texto
-- Peso de fuente (font-weight) específico
-- Altura de línea (line-height) exacta
-- Espaciado entre letras (letter-spacing)
-- Alineación de texto
+- Font-family exacta (Inter Tight con pesos específicos)
+- Font-size, line-height, letter-spacing precisos
+- Font-weight específico para cada texto
 
 #### **Colores**
 
-- Paleta de colores completa con valores hexadecimales exactos
-- Gradientes (si aplica) con paradas de color precisas
-- Colores de hover/estados interactivos
-- Transparencias (opacity/alpha) específicas
+- Usar valores hexadecimales exactos de las variables de Figma
+- Respetar opacidades (rgba) cuando aplique
+- Gradientes con stops de color precisos
 
-#### **Imágenes y Gráficos**
+### **Assets Disponibles**
 
-- Dimensiones exactas de cada imagen
-- Bordes redondeados (border-radius) específicos
-- Sombras (box-shadow) con valores exactos de desplazamiento, blur, spread
-- Máscaras o recortes aplicados
-- Ratios de aspecto
+**Imágenes** (en `public/images/`):
 
-**IMPORTANTE - Imágenes Disponibles:**
+- Usar ruta relativa: `src="images/archivo.jpg"`
+- Consultar la guía de mapeo de assets proporcionada para usar la imagen correcta
+- NO inventar nombres de archivos
 
-- Todas las imágenes del frame de Figma ya están disponibles en la carpeta `public/images/`
-- Para referenciarlas en HTML usar la ruta relativa: `images/nombre-imagen.jpg`
-- Ejemplo de uso: `<img src="images/cat-551554_640.jpg" alt="descripción" />`
-- No es necesario descargar o procesar imágenes adicionales
+**Iconos SVG** (en `public/svg/`):
 
-**IMPORTANTE - Iconos SVG Disponibles:**
+- Usar ruta relativa: `src="svg/icono.svg"`
+- Respetar dimensiones y rotaciones del diseño
 
-- Los iconos SVG del diseño están disponibles en la carpeta `public/svg/`
-- Referenciar en HTML con ruta relativa: `svg/nombre-icon.svg`
-- Verificar dimensiones y usos en el diseño de Figma
+## 3. Componentes del Landing Page
 
-#### **Botones y Elementos Interactivos**
+Generar 7 componentes standalone de Angular:
 
-- Dimensiones exactas (width, height)
-- Padding interno específico
-- Border-radius para esquinas redondeadas
-- Sombras y efectos hover
-- Estados (normal, hover, active, disabled)
+1. **header**: Navegación con logo, menú, botón CTA
+2. **hero**: Sección principal con título, imágenes en grid (con formas específicas), ornamentos
+3. **services**: Grid de tarjetas de servicios con iconos
+4. **testimonials**: Tarjetas de testimonios con avatares y ratings
+5. **pricing**: Planes de precios con tarjeta destacada
+6. **team**: Grid de fotos del equipo profesional
+7. **footer**: Links, contacto, redes sociales
 
-#### **Secciones Específicas del Landing**
+## 4. Implementación Angular 20
 
-**Header/Navegación**:
+### **Stack Técnico**
 
-- Logo con icono SVG de patita y texto "Vetcare"
-- Menú de navegación central con items: "Home", "Our Service", "About Us"
-- Botón CTA "Contact Us" con borde redondeado
+- Standalone components
+- Control flow moderno: `@if`, `@for`, `@switch`
+- Signals para estado reactivo
+- TypeScript estricto
+- SCSS con variables CSS
+- **🚫 NO usar Tailwind** ni frameworks CSS
 
-**Hero Section**:
-
-- Badge destacado con fondo naranja semi-transparente y borde naranja
-- Título principal grande
-- Descripción
-- Dos botones de acción: "Book Appointment" (naranja) y "Get Started" (outlined)
-- Grid de 4 imágenes cuadradas con **border-radius diferenciados** (cada imagen tiene su propio estilo de esquinas redondeadas - no usar border-radius uniforme)
-- Ornamentos decorativos SVG posicionados de forma absoluta, algunos con rotaciones
-
-**Features Strip**:
-
-- Barra horizontal naranja con ítems repetidos
-- Cada ítem incluye un icono de certificado SVG y texto
-- Diseño tipo marquee/scroll horizontal
-
-**Sección de Servicios**: Cards con iconos, descripciones y layout en grid
-**Testimonios**: Tarjetas con avatares, testimonios y ratings
-**Precios**: Planes de precios en cards, algunos destacados
-**Equipo**: Grid de fotos del equipo con información
-**Footer**: Links organizados en columnas, información de contacto, redes sociales
-
-### 3. Implementación en Angular 20
-
-#### **Mejores Prácticas Angular 20**
-
-- **Componentes Standalone**: Convertir todo a standalone components
-- **Control Flow Moderno**: Usar `@if`, `@for`, `@switch` en lugar de directivas estructurales
-- **Signals**: Implementar estado reactivo con signals donde sea apropiado
-- **OnPush Change Detection**: Optimizar rendimiento
-- **Typed Reactive Forms**: Para formularios de contacto/citas
-
-#### **Estructura de Componentes y Rutas Exactas**
-
-El proyecto Angular está ubicado en: `demo-mcp-figma-angular/`
-
-**IMPORTANTE**: Debes generar código para MÚLTIPLES componentes, cada uno en su propia carpeta:
+### **Estructura de Archivos**
 
 ```
 demo-mcp-figma-angular/src/app/
-├── app.ts                          ← Componente principal que integra todos
-├── app.html                        ← Template que usa todos los componentes
-├── app.scss                        ← Estilos del app
 ├── components/
-│   ├── header/
-│   │   ├── header.ts              ← @Component({ selector: 'app-header', ... })
-│   │   ├── header.html            ← Template del header
-│   │   └── header.scss            ← Estilos del header
-│   ├── hero/
-│   │   ├── hero.ts                ← @Component({ selector: 'app-hero', ... })
-│   │   ├── hero.html              ← Template del hero
-│   │   └── hero.scss              ← Estilos del hero
-│   ├── services/
-│   │   ├── services.ts            ← @Component({ selector: 'app-services', ... })
-│   │   ├── services.html
-│   │   └── services.scss
-│   ├── testimonials/
-│   │   ├── testimonials.ts        ← @Component({ selector: 'app-testimonials', ... })
-│   │   ├── testimonials.html
-│   │   └── testimonials.scss
-│   ├── pricing/
-│   │   ├── pricing.ts             ← @Component({ selector: 'app-pricing', ... })
-│   │   ├── pricing.html
-│   │   └── pricing.scss
-│   ├── team/
-│   │   ├── team.ts                ← @Component({ selector: 'app-team', ... })
-│   │   ├── team.html
-│   │   └── team.scss
-│   └── footer/
-│       ├── footer.ts              ← @Component({ selector: 'app-footer', ... })
-│       ├── footer.html
-│       └── footer.scss
-└── styles.scss                     ← Estilos globales, variables, design tokens
-
-public/
-├── images/                         ← Todas las imágenes del frame (ya disponibles)
-└── svg/                           ← Todos los iconos SVG (ya disponibles)
+│   ├── header/    → header.ts, header.html, header.scss
+│   ├── hero/      → hero.ts, hero.html, hero.scss
+│   ├── services/  → services.ts, services.html, services.scss
+│   ├── testimonials/ → testimonials.ts, testimonials.html, testimonials.scss
+│   ├── pricing/   → pricing.ts, pricing.html, pricing.scss
+│   ├── team/      → team.ts, team.html, team.scss
+│   └── footer/    → footer.ts, footer.html, footer.scss
+├── app.ts, app.html, app.scss (componente principal)
+└── styles.scss (variables globales, reset)
 ```
 
-**Nota sobre Imágenes y SVGs:**
+## 5. Extracción de Formas de Imágenes (PASO CRÍTICO)
 
-- Las imágenes del frame están en `public/images/`. Usar: `src="images/archivo.jpg"`
-- Los iconos SVG están en `public/svg/`. Usar: `src="svg/icono.svg"`
+### **Proceso Obligatorio para CADA Imagen**
 
-#### **Requerimientos Técnicos**
+1. **Localizar la imagen en el metadata XML de Figma**:
 
-- **CSS Responsivo**: Mobile-first approach con breakpoints exactos
-- **Accessibility**: ARIA labels, keyboard navigation, semantic HTML
-- **Performance**: Lazy loading de imágenes, optimización de bundle
-- **TypeScript**: Tipado estricto para todos los componentes
-- **SCSS**: Variables para colores, espaciado, fuentes extraídas del diseño. Usar metodología BEM para nomenclatura de clases.
-- **🚫 PROHIBIDO USAR TAILWIND CSS**: Debes generar TODO el CSS/SCSS manualmente. No uses clases de Tailwind ni ningún framework CSS externo.
+   ```xml
+   <layer type="IMAGE" name="foto-veterinario" id="123:456"
+          x="100" y="200" width="300" height="300"
+          cornerRadius="150" />
+   <!-- cornerRadius="150" con width="300" = 150/300 = 50% = círculo -->
+   ```
 
-### 4. Puntos Clave para Precisión Pixel-Perfect
+2. **Calcular el border-radius en CSS**:
 
-#### **Atención Especial a:**
+   - Si `cornerRadius` = `width/2` → usar `border-radius: 50%` (círculo perfecto)
+   - Si `cornerRadius` < `width/2` → usar `border-radius: [valor]px`
+   - Si múltiples valores → buscar `topLeftRadius`, `topRightRadius`, etc.
 
-- **Border-Radius Diferenciados**: Las imágenes del hero NO tienen border-radius uniforme. Cada una tiene su propio estilo de esquinas redondeadas según el diseño de Figma.
+3. **Casos especiales**:
+   - **Círculos**: `border-radius: 50%; aspect-ratio: 1;`
+   - **Óvalos**: `border-radius: 50%; aspect-ratio: [w/h];`
+   - **Esquinas asimétricas**: `border-radius: 40% 60% 55% 45% / 50% 50% 50% 50%;`
 
-- **Badge del Hero**: Tiene un fondo naranja semi-transparente con borde naranja sólido. Extraer valores exactos de transparencia del diseño.
+### **Ejemplo Real del Metadata**
 
-- **Iconos SVG**: Usar los archivos de `public/svg/` con las dimensiones que indica Figma. Algunos pueden estar rotados o escalados.
+```xml
+<!-- Hero - 4 imágenes con DIFERENTES formas -->
+<layer type="IMAGE" name="pomerania-dog" cornerRadius="200" width="200" height="200"/>
+<!-- border-radius: 50% (círculo) -->
 
-- **Ornamentos Decorativos**: El diseño incluye elementos SVG posicionados de forma absoluta con rotaciones. No omitirlos.
+<layer type="IMAGE" name="cat-white" cornerRadius="32" width="220" height="180"/>
+<!-- border-radius: 32px (rectángulo redondeado) -->
 
-- **Features Strip**: Barra naranja horizontal que recorre toda la página. Usar los iconos de certificado de la carpeta SVG.
+<layer type="IMAGE" name="cavalier-king" cornerRadius="150" width="200" height="200"/>
+<!-- border-radius: 50% (círculo) -->
 
-- **Centrado Vertical del Hero**: El contenido del hero está centrado verticalmente en su sección. Verificar el método de centrado en Figma.
+<layer type="IMAGE" name="beagle-puppy" cornerRadius="24" width="210" height="200"/>
+<!-- border-radius: 24px (rectángulo con esquinas suaves) -->
+```
 
-- **Tipografía**: Importar y usar "Inter Tight" con los pesos correctos que indica el diseño.
+### **Implementación en SCSS**
 
-### 5. Formato de Output Requerido
+```scss
+.hero__images {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 16px; // Extraer del metadata
+}
 
-**CRÍTICO**: Debes generar tu respuesta en el siguiente formato estructurado para que el sistema pueda procesar automáticamente cada componente:
+.hero__image {
+	width: 100%;
+	object-fit: cover;
+	overflow: hidden;
+
+	&--circle {
+		border-radius: 50%;
+		aspect-ratio: 1;
+	}
+
+	&--rounded-32 {
+		border-radius: 32px;
+	}
+
+	&--rounded-24 {
+		border-radius: 24px;
+	}
+}
+```
+
+## 6. Checklist de Verificación
+
+Antes de generar código, confirmar en el metadata de Figma:
+
+- [ ] Border-radius de CADA imagen (hero, team, testimonials)
+- [ ] Dimensiones y aspect-ratio de imágenes
+- [ ] Gap entre elementos del grid
+- [ ] Padding/margin de secciones
+- [ ] Box-shadow de cards
+- [ ] Transform: rotate() de ornamentos
+- [ ] Opacity de badge del hero
+- [ ] Font-weights específicos
+- [ ] Colores hexadecimales exactos
+
+## 7. Formato de Output OBLIGATORIO
+
+El sistema parseará automáticamente tu respuesta. **Usar EXACTAMENTE este formato**:
 
 ````markdown
 ## COMPONENT: header
@@ -417,84 +419,87 @@ body {
 }
 ```
 
-**Este formato es OBLIGATORIO** porque el sistema automatizado parseará tu respuesta extrayendo cada sección y creará los archivos correspondientes en las rutas correctas.
+## 8. Instrucciones Críticas de Implementación
 
-### 6. Proceso de Implementación
+### **🔴 PRIORIDAD ABSOLUTA: Formas de Imágenes**
 
-1. Analizar exhaustivamente el frame de Figma con todas las herramientas MCP disponibles
-2. Identificar las 7 secciones principales: header, hero, services, testimonials, pricing, team, footer
-3. Extraer design tokens (colores, tipografía, espaciados) para `styles.scss`
-4. Para CADA componente, generar código completo y funcional en el formato especificado arriba
-5. Asegurar que cada componente:
-   - Sea standalone
-   - Use las rutas correctas para assets (`images/...`, `svg/...`)
-   - Implemente el diseño pixel-perfect
-   - Use selectores correctos (`app-header`, `app-hero`, etc.)
-   - Tenga imports correctos en TypeScript
-6. Generar el componente principal `app` que integra todos los componentes
-7. Generar `styles.scss` con variables globales y tokens de diseño
+**Problema común**: Las imágenes se renderizan como rectángulos cuando deben ser círculos u otras formas.
 
-### 7. Validación de Precisión
+**Solución obligatoria**:
 
-**Verificar que:**
+1. Inspeccionar el metadata de Figma para CADA imagen
+2. Identificar si usa `border-radius` o `clip-path`
+3. Aplicar los valores EXACTOS en el SCSS:
 
-- El logo usa el SVG de patita con el estilo correcto
-- El badge del hero tiene el fondo semi-transparente naranja con borde
-- Cada imagen del hero tiene su border-radius específico (no uniforme)
-- Los iconos SVG están integrados desde `public/svg/` con las dimensiones correctas
-- La barra de características (features strip) está implementada con el fondo naranja
-- Los ornamentos decorativos están posicionados y rotados correctamente
-- La tipografía usa "Inter Tight" con los pesos del diseño
-- Los colores coinciden exactamente con la paleta de Figma
-- El espaciado entre elementos es consistente con el diseño
+```scss
+// Ejemplo: Imagen con círculo perfecto
+.hero__image--circle {
+	border-radius: 50%;
+	overflow: hidden;
+}
 
-**Comparar visualmente** el resultado con el screenshot de Figma y medir dimensiones con DevTools para verificar precisión.
+// Ejemplo: Imagen con esquinas asimétricas
+.hero__image--organic {
+	border-radius: 45% 55% 60% 40% / 50% 45% 55% 50%;
+	overflow: hidden;
+}
 
-## Resultado Esperado
-
-Una aplicación Angular 20 que replique el diseño de Figma con **precisión absoluta**, aplicando las mejores prácticas modernas de Angular y asegurando una experiencia de usuario idéntica al diseño original.
-
----
-
-## Mapeo Automático de Componentes a Archivos
-
-**El sistema procesará tu respuesta automáticamente de la siguiente manera:**
-
-1. **Extracción por Componente**: El parser buscará cada sección `## COMPONENT: [nombre]` en tu respuesta
-2. **Creación de Carpetas**: Para cada componente, se creará automáticamente la carpeta `demo-mcp-figma-angular/src/app/components/[nombre]/`
-3. **Escritura de Archivos**: Los bloques de código HTML, TypeScript y SCSS se guardarán como:
-   - `[nombre].html`
-   - `[nombre].ts`
-   - `[nombre].scss`
-4. **Componente Principal**: La sección `## MAIN APP COMPONENT` actualizará los archivos en `demo-mcp-figma-angular/src/app/`
-5. **Estilos Globales**: La sección `## SHARED STYLES` se guardará en `demo-mcp-figma-angular/src/styles.scss`
-
-**Por lo tanto, tu respuesta debe seguir EXACTAMENTE el formato especificado en la sección 5.**
-
-## Errores Comunes a Evitar
-
-**Errores de Formato (Críticos - Rompen el Parser):**
-
-- No omitir los encabezados `## COMPONENT: [nombre]`
-- No cambiar el formato de las secciones `### HTML (archivo.html)`
-- No olvidar los bloques de código con triple backtick y el tipo (`html, `typescript, ```scss)
-- No generar un solo componente monolítico - DEBES generar los 7 componentes + app + shared
-
-**Errores de Implementación:**
-
-- No usar placeholders para el logo - integrar el SVG real de `public/svg/`
-- No aplicar el mismo border-radius a todas las imágenes del hero - cada una es diferente
-- No omitir la barra de características naranja (features strip)
-- No olvidar los ornamentos decorativos con rotaciones
-- No usar tipografía por defecto - importar "Inter Tight"
-- No ignorar la semi-transparencia del badge del hero
-- **🚫 NO USAR TAILWIND CSS** - Generar SCSS completo y personalizado
-
-**Errores de Rutas:**
-
-- No usar rutas absolutas - usar rutas relativas desde `public/` (ej: `images/foto.jpg`, no `/public/images/foto.jpg`)
-- No inventar nombres de archivos - usar los archivos reales que existen en `public/images/` y `public/svg/`
-
+// Ejemplo: Imagen con rectángulo redondeado
+.hero__image--rounded {
+	border-radius: 32px;
+	overflow: hidden;
+}
 ```
 
-```
+### **🔴 VERIFICACIÓN DE ASSETS**
+
+Usar ÚNICAMENTE los archivos listados en la guía de mapeo de assets proporcionada.
+**NO inventar nombres** de archivos.
+
+### **🔴 Responsive y Layout**
+
+- Usar CSS Grid/Flexbox según el diseño de Figma
+- Extraer valores de gap, padding, margin del metadata
+- Mantener proporciones con `aspect-ratio`
+
+## 9. Errores Críticos a Evitar
+
+### **❌ Errores que Rompen la Fidelidad Visual**
+
+1. **Formas de imágenes incorrectas**
+
+   - ❌ Aplicar `border-radius: 16px` a todas las imágenes
+   - ✅ Extraer border-radius ESPECÍFICO de cada imagen del metadata
+
+2. **Assets inexistentes**
+
+   - ❌ `<img src="images/veterinario-1.jpg">` (inventado)
+   - ✅ Consultar guía de mapeo y usar archivos reales
+
+3. **Layout inconsistente**
+
+   - ❌ Usar valores aproximados de espaciado
+   - ✅ Extraer padding/margin exactos del metadata
+
+4. **Tipografía genérica**
+
+   - ❌ `font-family: Arial, sans-serif`
+   - ✅ `font-family: 'Inter Tight', sans-serif` con @import
+
+5. **Colores incorrectos**
+   - ❌ `background: orange`
+   - ✅ Usar variables de Figma: `background: #FF8935`
+
+### **❌ Errores de Formato (Rompen el Parser)**
+
+- NO omitir encabezados `## COMPONENT: [nombre]`
+- NO cambiar formato de secciones `### HTML (archivo.html)`
+- NO olvidar bloques de código `html, `typescript, ```scss
+- NO generar componente monolítico - generar 7 componentes + app + shared
+
+### **🚫 Prohibiciones Absolutas**
+
+- NO usar Tailwind CSS ni frameworks CSS
+- NO inventar nombres de archivos
+- NO usar rutas absolutas (`/public/...`)
+- NO aplicar estilos uniformes sin verificar diseño
